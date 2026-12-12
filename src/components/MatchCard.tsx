@@ -128,7 +128,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({ partita }) => {
   return (
     <article
       id={`match-card-${partita.id}`}
-      className={`@container bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 border-l-4 ${
+      className={`cv-card @container bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 border-l-4 ${
         isHome
           ? 'border-l-sky-600 dark:border-l-sky-400 hover:border-sky-300 dark:hover:border-sky-700'
           : 'border-l-slate-300 dark:border-l-slate-700 hover:border-slate-300 dark:hover:border-slate-600'

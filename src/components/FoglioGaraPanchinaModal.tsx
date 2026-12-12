@@ -27,6 +27,7 @@ import {
   ChevronDown,
   Sparkles,
 } from 'lucide-react';
+import { NativeDialog } from './NativeDialog';
 
 interface FoglioGaraPanchinaModalProps {
   isOpen: boolean;
@@ -283,12 +284,13 @@ export const FoglioGaraPanchinaModal: React.FC<FoglioGaraPanchinaModalProps> = (
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-xs overflow-y-auto"
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Foglio Gara Panchina (Referto Ufficiale A4)"
+      className="p-2 sm:p-4"
     >
-      <div className="relative w-full max-w-5xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col max-h-[96vh] overflow-hidden border border-slate-200 dark:border-slate-800">
+      <div className="modern-modal-enter relative w-full max-w-5xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl flex flex-col max-h-[96vh] overflow-hidden border border-slate-200 dark:border-slate-800">
         {/* Intestazione Modale (No-print) */}
         <div className="no-print-foglio bg-gradient-to-r from-sky-900 via-sky-800 to-indigo-900 px-4 sm:px-6 py-3.5 text-white flex items-center justify-between shadow-md flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -433,6 +435,9 @@ export const FoglioGaraPanchinaModal: React.FC<FoglioGaraPanchinaModalProps> = (
                   <img
                     src={CYNTHIA_LOGO_BASE64}
                     alt="Cynthia 1920"
+                    width={64}
+                    height={64}
+                    decoding="async"
                     className="max-w-full max-h-full object-contain"
                   />
                 ) : (
@@ -462,6 +467,9 @@ export const FoglioGaraPanchinaModal: React.FC<FoglioGaraPanchinaModalProps> = (
                 <img
                   src={LND_LAZIO_SVG_DATA_URI}
                   alt="LND Lazio"
+                  width={56}
+                  height={56}
+                  decoding="async"
                   className="w-14 h-14 object-contain rounded-full shadow-2xs"
                 />
               </div>
@@ -991,6 +999,6 @@ export const FoglioGaraPanchinaModal: React.FC<FoglioGaraPanchinaModalProps> = (
           </div>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

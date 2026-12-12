@@ -83,6 +83,10 @@ export const Header: React.FC<HeaderProps> = ({
               id="header-cynthia-logo"
               src="./assets/cynthia_logo.png"
               alt="Stemma ASD Cynthia 1920"
+              width={64}
+              height={64}
+              fetchPriority="high"
+              decoding="async"
               className="h-14 sm:h-16 w-auto object-contain shrink-0 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:scale-105"
               referrerPolicy="no-referrer"
             />

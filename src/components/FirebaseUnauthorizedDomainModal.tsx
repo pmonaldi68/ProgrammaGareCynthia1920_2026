@@ -11,6 +11,7 @@ import {
   Globe,
 } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { NativeDialog } from './NativeDialog';
 
 interface FirebaseUnauthorizedDomainModalProps {
   isOpen: boolean;
@@ -38,18 +39,16 @@ export const FirebaseUnauthorizedDomainModal: React.FC<FirebaseUnauthorizedDomai
   };
 
   return (
-    <div
+    <NativeDialog
       id="unauthorized-domain-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="unauthorized-domain-title"
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="unauthorized-domain-title"
+      className="p-3 sm:p-4"
     >
       <div
         id="unauthorized-domain-modal-container"
-        className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-amber-300 dark:border-amber-700/80 overflow-hidden text-slate-800 dark:text-slate-100 animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        className="modern-modal-enter relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-amber-300 dark:border-amber-700/80 overflow-hidden text-slate-800 dark:text-slate-100"
       >
         {/* Header Modale */}
         <div className="bg-gradient-to-r from-amber-600 via-amber-700 to-orange-700 text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
@@ -195,6 +194,6 @@ export const FirebaseUnauthorizedDomainModal: React.FC<FirebaseUnauthorizedDomai
           </div>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

@@ -13,6 +13,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
+import { NativeDialog } from './NativeDialog';
 
 interface ImpegnoCampiModalProps {
   isOpen: boolean;
@@ -296,15 +297,16 @@ export const ImpegnoCampiModal: React.FC<ImpegnoCampiModalProps> = ({
   };
 
   return (
-    <div
+    <NativeDialog
       id="modal-impegno-campi-backdrop"
-      className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-150"
-      onClick={onClose}
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Impegno Campi — Gare Interne"
+      className="p-2 sm:p-4"
     >
       <div
         id="modal-impegno-campi-container"
-        className="w-full max-w-[1160px] max-h-[94vh] bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+        className="modern-modal-enter w-full max-w-[1160px] max-h-[94vh] bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Toolbar Superiore Non Stampabile */}
         <div
@@ -452,6 +454,9 @@ export const ImpegnoCampiModal: React.FC<ImpegnoCampiModalProps> = ({
                   <img
                     src="./assets/cynthia_logo.png"
                     alt="ASD Cynthia 1920"
+                    width={44}
+                    height={44}
+                    decoding="async"
                     className="h-11 w-auto object-contain shrink-0"
                   />
                   <div>
@@ -587,6 +592,6 @@ export const ImpegnoCampiModal: React.FC<ImpegnoCampiModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

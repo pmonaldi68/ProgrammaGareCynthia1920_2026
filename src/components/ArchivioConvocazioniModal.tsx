@@ -16,6 +16,7 @@ import {
   BookmarkCheck,
 } from 'lucide-react';
 import { SavedConvocazioneRecord } from '../services/convocazioniService';
+import { NativeDialog } from './NativeDialog';
 
 interface ArchivioConvocazioniModalProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export const ArchivioConvocazioniModal: React.FC<ArchivioConvocazioniModalProps>
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -73,10 +75,13 @@ export const ArchivioConvocazioniModal: React.FC<ArchivioConvocazioniModalProps>
       try {
         const parsed = JSON.parse(event.target?.result as string);
         if (Array.isArray(parsed) && onImportRecords) {
+          setImportError(null);
           onImportRecords(parsed);
+        } else {
+          setImportError('Il file JSON selezionato non contiene un archivio convocazioni valido.');
         }
-      } catch (err) {
-        alert('File JSON non valido per il ripristino delle convocazioni.');
+      } catch {
+        setImportError('File JSON non valido per il ripristino delle convocazioni.');
       }
     };
     reader.readAsText(file);
@@ -84,14 +89,13 @@ export const ArchivioConvocazioniModal: React.FC<ArchivioConvocazioniModalProps>
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
-      onClick={onClose}
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Archivio Convocazioni Salvate"
+      className="p-3 sm:p-5"
     >
-      <div
-        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="modern-modal-enter relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100">
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-sky-900 text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3">
@@ -164,6 +168,18 @@ export const ArchivioConvocazioniModal: React.FC<ArchivioConvocazioniModalProps>
               </label>
             )}
           </div>
+          {importError && (
+            <div className="w-full px-3 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2">
+              <span>{importError}</span>
+              <button
+                type="button"
+                onClick={() => setImportError(null)}
+                className="text-[11px] font-semibold underline cursor-pointer shrink-0"
+              >
+                Chiudi
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Lista Convocazioni Salvate */}
@@ -318,6 +334,6 @@ export const ArchivioConvocazioniModal: React.FC<ArchivioConvocazioniModalProps>
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

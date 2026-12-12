@@ -82,13 +82,17 @@ export const PwaInstallPrompt: React.FC = () => {
   return (
     <aside
       aria-label="Installazione applicazione"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-800 rounded-2xl p-4 shadow-xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300"
+      className="modern-modal-enter fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-800 rounded-2xl p-4 shadow-xl backdrop-blur-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <img
             src="./pwa-192x192.png"
             alt="Logo Cynthia 1920"
+            width={48}
+            height={48}
+            loading="lazy"
+            decoding="async"
             className="w-12 h-12 rounded-xl object-contain shadow-xs border border-sky-200 dark:border-sky-800 flex-shrink-0 bg-sky-900 p-0.5"
             referrerPolicy="no-referrer"
           />

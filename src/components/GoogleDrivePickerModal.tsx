@@ -16,6 +16,7 @@ import {
   DriveSpreadsheetItem,
 } from '../services/googleSheetsService';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { NativeDialog } from './NativeDialog';
 
 interface GoogleDrivePickerModalProps {
   isOpen: boolean;
@@ -99,13 +100,13 @@ export const GoogleDrivePickerModal: React.FC<GoogleDrivePickerModalProps> = ({
   );
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel={title}
+      className="p-3 sm:p-4"
     >
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+      <div className="modern-modal-enter bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-800 to-teal-800 dark:from-slate-950 dark:to-emerald-950 text-white px-5 py-4 flex items-center justify-between border-b border-emerald-700/50">
           <div className="flex items-center gap-2.5">
@@ -255,7 +256,7 @@ export const GoogleDrivePickerModal: React.FC<GoogleDrivePickerModalProps> = ({
 
               {/* Seleziona scheda/tab all'interno del foglio selezionato */}
               {selectedItem && (
-                <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 space-y-2 animate-in fade-in">
+                <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 space-y-2 modern-popover-enter">
                   <div className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center justify-between">
                     <span>Foglio selezionato: {selectedItem.name}</span>
                     {isLoadingTabs && <RefreshCw className="w-3 h-3 animate-spin text-emerald-600" />}
@@ -313,6 +314,6 @@ export const GoogleDrivePickerModal: React.FC<GoogleDrivePickerModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

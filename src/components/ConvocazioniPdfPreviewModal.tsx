@@ -18,6 +18,7 @@ import {
 } from '../utils/convocazioniPdfGenerator';
 import { CYNTHIA_LOGO_BASE64 } from '../assets/logoBase64';
 import { extractTimeFromRitrovo } from '../services/convocazioniService';
+import { NativeDialog } from './NativeDialog';
 
 interface ConvocazioniPdfPreviewModalProps {
   isOpen: boolean;
@@ -80,15 +81,16 @@ export const ConvocazioniPdfPreviewModal: React.FC<ConvocazioniPdfPreviewModalPr
   if (!isOpen) return null;
 
   return (
-    <div
+    <NativeDialog
       id="modal-convocazioni-pdf-preview"
-      className="fixed inset-0 z-60 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200"
-      onClick={onClose}
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Scheda Convocazioni e Stampa A4"
+      className="p-2 sm:p-4"
     >
       <div
         id="modal-pdf-preview-container"
-        className="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-5xl h-[94vh] flex flex-col overflow-hidden text-slate-100"
-        onClick={(e) => e.stopPropagation()}
+        className="modern-modal-enter bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-5xl h-[94vh] flex flex-col overflow-hidden text-slate-100"
       >
         {/* Header Toolbar Superiore */}
         <div
@@ -251,6 +253,9 @@ export const ConvocazioniPdfPreviewModal: React.FC<ConvocazioniPdfPreviewModalPr
                     <img
                       src={CYNTHIA_LOGO_BASE64}
                       alt="ASD Cynthia 1920"
+                      width={56}
+                      height={56}
+                      decoding="async"
                       className="w-14 h-14 object-contain"
                     />
                   ) : (
@@ -596,6 +601,6 @@ export const ConvocazioniPdfPreviewModal: React.FC<ConvocazioniPdfPreviewModalPr
           </div>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

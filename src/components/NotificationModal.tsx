@@ -10,6 +10,7 @@ import {
   normalizeCategoryName,
 } from '../services/notificationService';
 import { MatchVariation } from '../types';
+import { NativeDialog } from './NativeDialog';
 
 interface NotificationModalProps {
   isOpen: boolean;
@@ -85,8 +86,13 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Notifiche Variazioni Gare"
+      className="p-4"
+    >
+      <div className="modern-modal-enter bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-900 dark:from-slate-950 dark:to-sky-950 text-white px-6 py-4 flex items-center justify-between border-b border-white/10 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -214,7 +220,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </div>
 
             {savedSuccess && (
-              <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 animate-in fade-in">
+              <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
                 Preferenze salvate automaticamente!
               </p>
@@ -266,6 +272,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

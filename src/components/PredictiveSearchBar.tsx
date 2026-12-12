@@ -519,7 +519,7 @@ export const PredictiveSearchBar: React.FC<PredictiveSearchBarProps> = ({
       {isOpen && (
         <div
           id="predictive-search-dropdown"
-          className="absolute z-50 left-0 right-0 sm:left-auto sm:right-0 sm:w-[420px] max-w-[95vw] mt-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150 backdrop-blur-md"
+          className="modern-popover-enter absolute z-50 left-0 right-0 sm:left-auto sm:right-0 sm:w-[420px] max-w-[95vw] mt-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
         >
           {/* Intestazione rapida del dropdown */}
           <div className="px-3.5 py-2.5 bg-slate-50/90 dark:bg-slate-800/80 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">

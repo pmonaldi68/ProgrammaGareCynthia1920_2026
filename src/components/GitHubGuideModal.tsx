@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Github, ExternalLink, Copy, Check, Terminal, FileCode, CheckCircle2 } from 'lucide-react';
+import { X, Github, ExternalLink, Copy, Check, Terminal, FileCode } from 'lucide-react';
+import { NativeDialog } from './NativeDialog';
 
 interface GitHubGuideModalProps {
   isOpen: boolean;
@@ -30,8 +31,13 @@ git commit -m "Aggiornamento applicazione programma gare Cynthia 1920"
 git push origin main`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Guida GitHub e GitHub Actions"
+      className="p-4"
+    >
+      <div className="modern-modal-enter bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-950 text-white px-6 py-4 flex items-center justify-between border-b border-white/10 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -162,6 +168,6 @@ git push origin main`;
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Lock,
   Unlock,
@@ -29,6 +29,7 @@ import {
 import { useTheme, COLOR_THEME_OPTIONS, PrimaryColor } from '../context/ThemeContext';
 import { sendWebNotification, requestNotificationPermission } from '../services/notificationService';
 import { GoogleSignInButton } from './GoogleSignInButton';
+import { NativeDialog } from './NativeDialog';
 
 interface AdminPanelModalProps {
   isOpen: boolean;
@@ -85,25 +86,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [notificationTestStatus, setNotificationTestStatus] = useState<string | null>(null);
-
-  // Blocco scroll body e chiusura con tasto ESC
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -165,18 +147,16 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/65 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Area Amministrazione"
+      className="p-2.5 sm:p-4"
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Area Amministrazione"
-        className={`relative w-full ${
+        className={`modern-modal-enter relative w-full ${
           isAuthenticated ? 'max-w-3xl' : 'max-w-md'
-        } max-h-[92vh] flex flex-col bg-white dark:bg-slate-950 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 animate-in zoom-in-95 duration-150`}
-        onClick={(e) => e.stopPropagation()}
+        } max-h-[92vh] flex flex-col bg-white dark:bg-slate-950 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100`}
       >
         {/* Top Bar Minimale */}
         <header className="px-4 sm:px-6 py-3.5 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shrink-0">
@@ -783,6 +763,6 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

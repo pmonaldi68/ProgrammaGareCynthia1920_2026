@@ -29,6 +29,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { WeatherBadge } from './WeatherBadge';
+import { NativeDialog } from './NativeDialog';
 
 interface TabellinoModalProps {
   isOpen: boolean;
@@ -47,6 +48,7 @@ export const TabellinoModal: React.FC<TabellinoModalProps> = ({
   const [tabellino, setTabellino] = useState<TabellinoData | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'scoreboard' | 'events' | 'preview'>('scoreboard');
+  const [showResetConfirmModal, setShowResetConfirmModal] = useState<boolean>(false);
 
   // Stato per l'inserimento rapido di un nuovo evento
   const [newEventoType, setNewEventoType] = useState<EventoType>('gol');
@@ -258,10 +260,13 @@ export const TabellinoModal: React.FC<TabellinoModalProps> = ({
 
   // Reset tabellino
   const handleReset = () => {
-    if (window.confirm('Sei sicuro di voler azzerare il punteggio e gli eventi registrati per questa partita?')) {
-      const reset = resetTabellino(currentPartita);
-      setTabellino(reset);
-    }
+    setShowResetConfirmModal(true);
+  };
+
+  const handleConfirmReset = () => {
+    const reset = resetTabellino(currentPartita);
+    setTabellino(reset);
+    setShowResetConfirmModal(false);
   };
 
   // Testo WhatsApp
@@ -279,8 +284,13 @@ export const TabellinoModal: React.FC<TabellinoModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-4xl w-full overflow-hidden flex flex-col max-h-[95vh]">
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Tabellino Gara e Diretta Live"
+      className="p-3 sm:p-4"
+    >
+      <div className="modern-modal-enter bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-4xl w-full overflow-hidden flex flex-col max-h-[95vh]">
         {/* Header Modal */}
         <div className="bg-gradient-to-r from-sky-950 via-sky-900 to-cyan-950 text-white px-5 sm:px-6 py-4 flex items-center justify-between border-b border-sky-800/60">
           <div className="flex items-center gap-3">
@@ -955,6 +965,47 @@ export const TabellinoModal: React.FC<TabellinoModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Conferma Reset Tabellino tramite dialog nativo */}
+      <NativeDialog
+        isOpen={showResetConfirmModal}
+        onClose={() => setShowResetConfirmModal(false)}
+        ariaLabel="Conferma azzeramento tabellino"
+        className="p-4"
+      >
+        <div className="modern-modal-enter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 max-w-sm w-full shadow-2xl space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 shrink-0">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Azzera tabellino partita
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                Sei sicuro di voler azzerare il punteggio e tutti gli eventi registrati per questa partita?
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowResetConfirmModal(false)}
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmReset}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+            >
+              Azzera tutto
+            </button>
+          </div>
+        </div>
+      </NativeDialog>
+    </NativeDialog>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { Partita } from '../types';
 import { fetchMatchWeather, MatchWeatherData } from '../services/weatherService';
+import { NativeDialog } from './NativeDialog';
 import {
   Sun,
   CloudSun,
@@ -48,22 +48,6 @@ export const WeatherBadge: React.FC<WeatherBadgeProps> = ({ partita, compact = f
       isMounted = false;
     };
   }, [partita.id, partita.data, partita.ora, partita.campo, partita.comune]);
-
-  // Gestione chiusura modale con tasto Escape
-  useEffect(() => {
-    if (!showDetails) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setShowDetails(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showDetails]);
 
   if (loading) {
     return (
@@ -157,19 +141,14 @@ export const WeatherBadge: React.FC<WeatherBadgeProps> = ({ partita, compact = f
         </button>
       )}
 
-      {/* FINESTRA MODALE DETTAGLI METEO (MONTATA SU DOCUMENT.BODY TRAMITE PORTAL) */}
-      {showDetails && typeof document !== 'undefined' && createPortal(
-        <div
-          className="modern-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm overflow-y-auto"
-          onClick={() => setShowDetails(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Previsioni meteo sul campo di gara"
-        >
-          <div
-            className="modern-modal-enter relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100 flex flex-col my-auto max-h-[92vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
+      {/* FINESTRA MODALE DETTAGLI METEO NATIVA (<dialog>) */}
+      <NativeDialog
+        isOpen={showDetails}
+        onClose={() => setShowDetails(false)}
+        ariaLabel="Previsioni meteo sul campo di gara"
+        className="p-3 sm:p-4"
+      >
+        <div className="modern-modal-enter relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100 flex flex-col my-auto max-h-[92vh]">
             {/* Header Finestra con Tema Meteo Dinamico */}
             <div className={`bg-gradient-to-r ${getHeaderGradient(weather.iconType)} text-white px-5 sm:px-6 py-4 flex items-center justify-between border-b border-white/10`}>
               <div className="flex items-center gap-3">
@@ -396,9 +375,7 @@ export const WeatherBadge: React.FC<WeatherBadgeProps> = ({ partita, compact = f
               </button>
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+      </NativeDialog>
     </>
   );
 };

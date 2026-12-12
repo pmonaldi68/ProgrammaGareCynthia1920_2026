@@ -32,6 +32,7 @@ import {
   copyLocandinaSingolaToClipboard,
 } from '../utils/locandinaSingolaGenerator';
 import { POSTER_MATCHDAY_BG_BASE64 } from '../assets/posterBgBase64';
+import { NativeDialog } from './NativeDialog';
 
 interface LocandinaSingolaModalProps {
   isOpen: boolean;
@@ -246,14 +247,13 @@ export const LocandinaSingolaModal: React.FC<LocandinaSingolaModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Locandina Singola Partita (Matchday)"
+      className="p-2 sm:p-4"
     >
-      <div
-        className="relative w-full max-w-5xl max-h-[94vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="modern-modal-enter relative w-full max-w-5xl max-h-[94vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100">
         {/* HEADER MODALE */}
         <div className="bg-gradient-to-r from-sky-900 via-blue-900 to-indigo-900 text-white px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -298,7 +298,7 @@ export const LocandinaSingolaModal: React.FC<LocandinaSingolaModalProps> = ({
 
         {/* NOTIFICA STATO RAPIDA */}
         {statusMessage && (
-          <div className="bg-sky-600 text-white text-xs font-bold px-4 py-2 flex items-center justify-between shrink-0 shadow-xs animate-in fade-in">
+          <div className="bg-sky-600 text-white text-xs font-bold px-4 py-2 flex items-center justify-between shrink-0 shadow-xs">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
               <span>{statusMessage}</span>
@@ -722,6 +722,6 @@ export const LocandinaSingolaModal: React.FC<LocandinaSingolaModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

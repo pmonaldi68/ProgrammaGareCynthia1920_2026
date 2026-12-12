@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   X,
   Palette,
@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useTheme, COLOR_THEME_OPTIONS, PrimaryColor } from '../context/ThemeContext';
+import { NativeDialog } from './NativeDialog';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -19,17 +20,6 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const { theme, setTheme, resolvedTheme, primaryColor, setPrimaryColor } = useTheme();
 
-  // Chiudi con il tasto Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
 
   const handleResetToDefault = () => {
@@ -38,18 +28,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
   };
 
   return (
-    <div
+    <NativeDialog
       id="settings-modal-backdrop"
-      className="modern-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Impostazioni e aspetto"
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Impostazioni e aspetto"
+      className="p-4"
     >
       <div
         id="settings-modal-content"
         className="modern-modal-enter relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modale */}
         <div className="bg-slate-900 dark:bg-slate-950 text-white px-6 py-4 flex items-center justify-between border-b border-white/10 dark:border-slate-800">
@@ -223,6 +211,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

@@ -51,6 +51,10 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
             <img
               src={user.photoURL}
               alt={user.displayName || 'Google User'}
+              width={24}
+              height={24}
+              loading="lazy"
+              decoding="async"
               className="w-6 h-6 rounded-full border border-emerald-400"
             />
           ) : (
@@ -86,6 +90,10 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
             <img
               src={user.photoURL}
               alt={user.displayName || 'Google User'}
+              width={32}
+              height={32}
+              loading="lazy"
+              decoding="async"
               className="w-8 h-8 rounded-full border border-emerald-400 shrink-0"
             />
           ) : (

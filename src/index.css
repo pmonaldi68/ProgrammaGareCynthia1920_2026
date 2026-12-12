@@ -143,6 +143,62 @@ p {
   }
 }
 
+/* Native HTML <dialog> Top Layer modal styling (Baseline Widely Available) */
+dialog.modern-dialog {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overscroll-behavior: contain;
+}
+
+dialog.modern-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+dialog.modern-dialog::backdrop {
+  background-color: rgb(2 6 23 / 0.72);
+  backdrop-filter: blur(4px);
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+@starting-style {
+  dialog.modern-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media screen {
+  html:has(dialog.modern-dialog[open]),
+  body:has(dialog.modern-dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Content-visibility optimizations for long lists (Core Web Vitals) */
+.cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+.cv-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
+}
+
+.cv-player-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -153,7 +209,8 @@ p {
   }
   .modern-popover-enter,
   .modern-modal-enter,
-  .modern-backdrop-enter {
+  .modern-backdrop-enter,
+  dialog.modern-dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
@@ -438,6 +495,10 @@ p {
     box-shadow: none !important;
   }
 
+  body.print-impegno-campi dialog.modern-dialog::backdrop {
+    display: none !important;
+  }
+
   body.print-impegno-campi #impegno-campi-sheet-a4 {
     page: impegno-landscape !important;
     display: block !important;
@@ -486,6 +547,7 @@ p {
   }
 
   body.print-foglio-panchina,
+  body.print-foglio-panchina dialog.modern-dialog[open],
   body.print-foglio-panchina [role="dialog"],
   body.print-foglio-panchina [role="dialog"] > div,
   body.print-foglio-panchina #foglio-panchina-a4-wrapper,
@@ -499,11 +561,16 @@ p {
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
+    max-height: none !important;
     overflow: visible !important;
     border: none !important;
     box-shadow: none !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  body.print-foglio-panchina dialog.modern-dialog::backdrop {
+    display: none !important;
   }
 
   body.print-foglio-panchina #foglio-panchina-a4 input {
@@ -538,6 +605,7 @@ p {
   #pwa-install-prompt,
   #btn-reopen-weekly-summary,
   [role="dialog"],
+  dialog.modern-dialog,
   [aria-modal="true"],
   .fixed,
   .sticky,
@@ -560,6 +628,14 @@ p {
   footer a {
     display: none !important;
     visibility: hidden !important;
+  }
+
+  /* Assicura il rendering completo delle liste off-screen in fase di stampa */
+  .cv-card,
+  .cv-row,
+  .cv-player-row {
+    content-visibility: visible !important;
+    contain-intrinsic-size: none !important;
   }
 
   /* 2. Reset Globale e Ottimizzazione Inchiostro (Ink-Friendly) */
@@ -784,6 +860,8 @@ p {
     visibility: hidden !important;
   }
 
+  body:has(#pdf-sheet-a4) #convocazioni-modal-backdrop,
+  body.print-scheda-convocazioni #convocazioni-modal-backdrop,
   body:has(#pdf-sheet-a4) #modal-convocazioni-pdf-preview,
   body.print-scheda-convocazioni #modal-convocazioni-pdf-preview,
   body:has(#locandina-sheet-a4) #modal-locandina-backdrop {
@@ -793,7 +871,16 @@ p {
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body:has(#pdf-sheet-a4) dialog.modern-dialog::backdrop,
+  body.print-scheda-convocazioni dialog.modern-dialog::backdrop,
+  body:has(#locandina-sheet-a4) dialog.modern-dialog::backdrop {
+    display: none !important;
   }
 
   body:has(#pdf-sheet-a4) #modal-pdf-preview-container,

@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Partita } from '../types';
 import { formatMatchDateAndDay } from '../utils/dateFormatter';
 import { generateGoogleCalendarUrl, downloadIcsFile } from '../utils/calendarUtils';
 import { buildMatchSharePayload, triggerNativeMatchShare } from '../utils/shareUtils';
 import { Countdown } from './Countdown';
 import { WeatherBadge } from './WeatherBadge';
+import { NativeDialog } from './NativeDialog';
 import {
   X,
   Calendar,
@@ -36,19 +37,6 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
-
-  // Chiusura con tasto Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen || !partita) return null;
 
@@ -96,18 +84,16 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
     .join(' · ');
 
   return (
-    <div
+    <NativeDialog
       id="match-detail-modal-backdrop"
-      className="modern-backdrop-enter fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="match-detail-title"
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="match-detail-title"
+      className="p-3 sm:p-4"
     >
       <div
         id="match-detail-modal-container"
         className="modern-modal-enter relative w-full max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modale: Clean Athletic Header without Pill Clutter */}
         <div
@@ -342,6 +328,6 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

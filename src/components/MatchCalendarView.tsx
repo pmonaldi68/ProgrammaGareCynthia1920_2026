@@ -7,6 +7,7 @@ import { Partita } from '../types';
 import { parseMatchDateTime } from '../utils/calendarUtils';
 import { MatchCard } from './MatchCard';
 import { MatchDetailModal } from './MatchDetailModal';
+import { NativeDialog } from './NativeDialog';
 import {
   CalendarDays,
   Calendar as CalendarIcon,
@@ -296,17 +297,17 @@ export const MatchCalendarView: React.FC<MatchCalendarViewProps> = ({ partite })
       />
 
       {/* 2. Modale Elenco Gare del Giorno (Click su casella vuota o con più partite) */}
-      {selectedDay && !selectedPartita && (
+      <NativeDialog
+        id="calendar-day-modal-backdrop"
+        isOpen={Boolean(selectedDay && !selectedPartita)}
+        onClose={() => setSelectedDay(null)}
+        ariaLabel="Gare del giorno selezionato"
+        className="p-3 sm:p-4"
+      >
         <div
-          id="calendar-day-modal-backdrop"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => setSelectedDay(null)}
+          id="calendar-day-modal"
+          className="modern-modal-enter relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
         >
-          <div
-            id="calendar-day-modal"
-            className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100 animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
             {/* Header Finestra Dettaglio Giorno */}
             <div className="bg-gradient-to-r from-sky-900 via-sky-800 to-sky-700 dark:from-slate-950 dark:via-sky-950 dark:to-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-white/10 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-3">
@@ -315,7 +316,7 @@ export const MatchCalendarView: React.FC<MatchCalendarViewProps> = ({ partite })
                 </div>
                 <div>
                   <h3 className="font-bold text-base sm:text-lg leading-tight capitalize">
-                    {format(selectedDay, 'EEEE d MMMM yyyy', { locale: it })}
+                    {selectedDay ? format(selectedDay, 'EEEE d MMMM yyyy', { locale: it }) : ''}
                   </h3>
                   <p className="text-xs text-sky-200/80">
                     {dayMatches.length === 0
@@ -380,9 +381,8 @@ export const MatchCalendarView: React.FC<MatchCalendarViewProps> = ({ partite })
                 Chiudi
               </button>
             </div>
-          </div>
         </div>
-      )}
+      </NativeDialog>
     </div>
   );
 };

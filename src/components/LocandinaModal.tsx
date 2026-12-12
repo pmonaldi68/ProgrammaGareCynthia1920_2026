@@ -28,6 +28,7 @@ import {
   LocandinaPdfOptions,
 } from '../utils/locandinaPdfGenerator';
 import { CYNTHIA_LOGO_BASE64 } from '../assets/logoBase64';
+import { NativeDialog } from './NativeDialog';
 import { formatMatchDateAndDay } from '../utils/dateFormatter';
 
 interface LocandinaModalProps {
@@ -197,15 +198,16 @@ export const LocandinaModal: React.FC<LocandinaModalProps> = ({
   const isTwoColumns = selectedPartite.length > 6;
 
   return (
-    <div
+    <NativeDialog
       id="modal-locandina-backdrop"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
-      onClick={onClose}
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Locandina Gare Ufficiale A4"
+      className="p-3 sm:p-5"
     >
       <div
         id="modal-locandina-container"
-        className="relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-7xl max-h-[94vh] flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
-        onClick={(e) => e.stopPropagation()}
+        className="modern-modal-enter relative bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-7xl max-h-[94vh] flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
       >
         {/* Header Modale */}
         <div className="bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-800 dark:from-slate-950 dark:via-sky-950 dark:to-slate-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between border-b border-sky-700/50 dark:border-slate-800">
@@ -241,7 +243,7 @@ export const LocandinaModal: React.FC<LocandinaModalProps> = ({
 
         {/* Notifica di stato temporanea */}
         {statusMessage && (
-          <div className="bg-emerald-600 text-white text-xs font-semibold py-2 px-4 text-center animate-in fade-in">
+          <div className="bg-emerald-600 text-white text-xs font-semibold py-2 px-4 text-center">
             {statusMessage}
           </div>
         )}
@@ -336,6 +338,10 @@ export const LocandinaModal: React.FC<LocandinaModalProps> = ({
                   <img
                     src={logoBase64}
                     alt="Logo Cynthia Caricato"
+                    width={40}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-full max-w-full object-contain"
                   />
                 </div>
@@ -592,6 +598,9 @@ export const LocandinaModal: React.FC<LocandinaModalProps> = ({
                         id="locandina-logo-preview"
                         src={logoBase64}
                         alt="Logo Cynthia 1920 Centrato"
+                        width={80}
+                        height={80}
+                        decoding="async"
                         className="h-20 w-auto object-contain drop-shadow-sm transition-transform hover:scale-105"
                         crossOrigin="anonymous"
                       />
@@ -733,6 +742,6 @@ export const LocandinaModal: React.FC<LocandinaModalProps> = ({
         </div>
 
       </div>
-    </div>
+    </NativeDialog>
   );
 };

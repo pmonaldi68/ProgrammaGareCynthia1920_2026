@@ -10,8 +10,8 @@ import {
   FileText,
   Send,
   Lock,
-  ArrowRight,
 } from 'lucide-react';
+import { NativeDialog } from './NativeDialog';
 
 interface PecManagerModalProps {
   isOpen: boolean;
@@ -36,18 +36,16 @@ export const PecManagerModal: React.FC<PecManagerModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div
+    <NativeDialog
       id="pec-manager-modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pec-manager-title"
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="pec-manager-title"
+      className="p-3 sm:p-4"
     >
       <div
         id="pec-manager-modal-container"
-        className="relative w-full max-w-xl flex flex-col bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100 animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
+        className="modern-modal-enter relative w-full max-w-xl flex flex-col bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-800 dark:text-slate-100"
       >
         {/* Header Modale Gestione PEC & Forza Pubblica */}
         <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
@@ -190,6 +188,6 @@ export const PecManagerModal: React.FC<PecManagerModalProps> = ({ isOpen, onClos
           </button>
         </div>
       </div>
-    </div>
+    </NativeDialog>
   );
 };

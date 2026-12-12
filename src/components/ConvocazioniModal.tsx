@@ -41,6 +41,7 @@ import { GoogleDrivePickerModal } from './GoogleDrivePickerModal';
 import { createGoogleSpreadsheet } from '../services/googleSheetsService';
 import { createConvocazioniGoogleDoc } from '../services/googleDocsService';
 import { ConvocazioniPdfPreviewModal } from './ConvocazioniPdfPreviewModal';
+import { NativeDialog } from './NativeDialog';
 import {
   DEFAULT_CONVOCAZIONI_SHEET_ID,
   DEFAULT_CONVOCAZIONI_SHEET_URL,
@@ -217,38 +218,6 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
     },
     []
   );
-
-  // Blocco scroll body + chiusura con ESC
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === 'Escape' &&
-        !showPdfPreviewModal &&
-        !isDrivePickerOpenForConvocazioni &&
-        !showGoogleSheetConfirmModal &&
-        !showGoogleDocConfirmModal
-      ) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [
-    isOpen,
-    onClose,
-    showPdfPreviewModal,
-    isDrivePickerOpenForConvocazioni,
-    showGoogleSheetConfirmModal,
-    showGoogleDocConfirmModal,
-  ]);
 
   // Categorie uniche stabili
   const categoriesKey = useMemo(() => {
@@ -1403,16 +1372,16 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
+    <NativeDialog
       id="convocazioni-modal-backdrop"
-      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center sm:p-3 lg:p-4 animate-in fade-in duration-150"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Gestione Convocazioni"
+      className="sm:p-3 lg:p-4"
     >
       <div
         id="convocazioni-modal-content"
-        className="w-full h-dvh sm:h-[94vh] max-w-[1440px] bg-white dark:bg-slate-950 sm:rounded-xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
+        className="modern-modal-enter w-full h-dvh sm:h-[94vh] max-w-[1440px] bg-white dark:bg-slate-950 sm:rounded-xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100"
       >
         {/* TOP BAR MINIMALE (nessun pulsante ripetuto) */}
         <header className="px-4 sm:px-6 py-3 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 shrink-0">
@@ -1507,7 +1476,7 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
 
         {/* DRAWER COLLASSABILE SORGENTE ROSE (Foglio Google / CSV) */}
         {showSourceDrawer && (
-          <div className="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 space-y-3 animate-in fade-in duration-150">
+          <div className="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
                 <FileSpreadsheet className="w-4 h-4 text-sky-700 dark:text-sky-400" />
@@ -1591,15 +1560,20 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
                         handleFetchSheet(val);
                       }
                     } catch {
-                      const manualVal = window.prompt(
-                        "Incolla l'URL o l'ID del Foglio Google:",
-                        config.sheetUrl || DEFAULT_CONVOCAZIONI_SHEET_ID
-                      );
-                      if (manualVal && manualVal.trim()) {
-                        const val = manualVal.trim();
-                        setConfig((prev) => ({ ...prev, sheetUrl: val }));
-                        handleFetchSheet(val);
+                      const inputEl = document.getElementById(
+                        'input-convocazioni-sheet-url'
+                      ) as HTMLInputElement | null;
+                      if (inputEl) {
+                        inputEl.focus();
+                        inputEl.select();
                       }
+                      showNotice(
+                        "Accesso automatico agli appunti non consentito: incolla l'URL direttamente nel campo sopra (Ctrl+V).",
+                        'info',
+                        undefined,
+                        undefined,
+                        6000
+                      );
                     }
                   }}
                   className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0"
@@ -2056,7 +2030,7 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
               {isAddingPlayer && (
                 <form
                   onSubmit={handleAddPlayer}
-                  className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex flex-wrap gap-2 animate-in fade-in duration-150"
+                  className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex flex-wrap gap-2"
                 >
                   <input
                     type="text"
@@ -2245,7 +2219,7 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
                     <div
                       key={g.id}
                       onClick={() => togglePlayer(g.id)}
-                      className={`group px-4 sm:px-6 min-h-[44px] py-2 flex items-center justify-between gap-3 transition-colors select-none ${
+                      className={`cv-player-row group px-4 sm:px-6 min-h-[44px] py-2 flex items-center justify-between gap-3 transition-colors select-none ${
                         !isFromSameClub
                           ? 'opacity-50 cursor-not-allowed bg-slate-50/40 dark:bg-slate-900/30'
                           : g.selezionato
@@ -2602,84 +2576,90 @@ export const ConvocazioniModal: React.FC<ConvocazioniModalProps> = ({
       />
 
       {/* Conferma Google Sheets */}
-      {showGoogleSheetConfirmModal && (
-        <div className="fixed inset-0 z-60 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Crea Foglio Google Sheets
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Salvataggio su Google Drive ({googleUser?.email || 'Google Workspace'})
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1 font-mono">
-              <p>
-                Partita: {currentPartita?.squadraCasa || squadraCasaCustom} vs{' '}
-                {currentPartita?.squadraOspite || squadraOspiteCustom}
-              </p>
-              <p>Data: {currentPartita?.data || dataGaraCustom || 'Da definire'}</p>
-              <p>Convocati: {convocati.length} atleti</p>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowGoogleSheetConfirmModal(false)}
-                className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCreateGoogleSheet}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
-              >
-                Conferma e Crea
-              </button>
-            </div>
+      <NativeDialog
+        isOpen={showGoogleSheetConfirmModal}
+        onClose={() => setShowGoogleSheetConfirmModal(false)}
+        ariaLabel="Crea Foglio Google Sheets"
+        className="p-4"
+      >
+        <div className="modern-modal-enter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Crea Foglio Google Sheets
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Salvataggio su Google Drive ({googleUser?.email || 'Google Workspace'})
+            </p>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1 font-mono">
+            <p>
+              Partita: {currentPartita?.squadraCasa || squadraCasaCustom} vs{' '}
+              {currentPartita?.squadraOspite || squadraOspiteCustom}
+            </p>
+            <p>Data: {currentPartita?.data || dataGaraCustom || 'Da definire'}</p>
+            <p>Convocati: {convocati.length} atleti</p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowGoogleSheetConfirmModal(false)}
+              className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmCreateGoogleSheet}
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+            >
+              Conferma e Crea
+            </button>
           </div>
         </div>
-      )}
+      </NativeDialog>
 
       {/* Conferma Google Docs */}
-      {showGoogleDocConfirmModal && (
-        <div className="fixed inset-0 z-60 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Crea Documento Google Docs
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Salvataggio su Google Drive ({googleUser?.email || 'Google Workspace'})
-              </p>
-            </div>
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1 font-mono">
-              <p>
-                Partita: {currentPartita?.squadraCasa || squadraCasaCustom} vs{' '}
-                {currentPartita?.squadraOspite || squadraOspiteCustom}
-              </p>
-              <p>Data: {currentPartita?.data || dataGaraCustom || 'Da definire'}</p>
-              <p>Convocati: {convocati.length} atleti</p>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowGoogleDocConfirmModal(false)}
-                className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCreateGoogleDoc}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
-              >
-                Conferma e Crea
-              </button>
-            </div>
+      <NativeDialog
+        isOpen={showGoogleDocConfirmModal}
+        onClose={() => setShowGoogleDocConfirmModal(false)}
+        ariaLabel="Crea Documento Google Docs"
+        className="p-4"
+      >
+        <div className="modern-modal-enter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-md w-full shadow-2xl space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Crea Documento Google Docs
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Salvataggio su Google Drive ({googleUser?.email || 'Google Workspace'})
+            </p>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1 font-mono">
+            <p>
+              Partita: {currentPartita?.squadraCasa || squadraCasaCustom} vs{' '}
+              {currentPartita?.squadraOspite || squadraOspiteCustom}
+            </p>
+            <p>Data: {currentPartita?.data || dataGaraCustom || 'Da definire'}</p>
+            <p>Convocati: {convocati.length} atleti</p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowGoogleDocConfirmModal(false)}
+              className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmCreateGoogleDoc}
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white cursor-pointer"
+            >
+              Conferma e Crea
+            </button>
           </div>
         </div>
-      )}
-    </div>
+      </NativeDialog>
+    </NativeDialog>
   );
 };

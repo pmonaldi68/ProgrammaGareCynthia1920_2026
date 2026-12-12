@@ -6,6 +6,7 @@ import { X, Sheet, CheckCircle2, AlertCircle, RefreshCw, Download, ExternalLink,
 import { useGoogleAuth } from '../context/GoogleAuthContext';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { GoogleDrivePickerModal } from './GoogleDrivePickerModal';
+import { NativeDialog } from './NativeDialog';
 
 interface SheetConfigModalProps {
   isOpen: boolean;
@@ -69,8 +70,10 @@ export const SheetConfigModal: React.FC<SheetConfigModalProps> = ({
       onApplyPartite(loaded);
       onClose();
     } catch (err: any) {
-      alert(`Impostazioni salvate, ma errore durante il caricamento immediato: ${err?.message || 'Errore'}`);
-      onClose();
+      setTestResult({
+        success: false,
+        message: `Impostazioni salvate, ma errore durante il caricamento immediato: ${err?.message || 'Errore'}`,
+      });
     } finally {
       setIsTesting(false);
     }
@@ -89,8 +92,13 @@ export const SheetConfigModal: React.FC<SheetConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+    <NativeDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabel="Configura Google Sheets"
+      className="p-4"
+    >
+      <div className="modern-modal-enter bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header Modal */}
         <div className="bg-gradient-to-r from-sky-900 to-cyan-800 dark:from-slate-950 dark:to-sky-950 text-white px-6 py-4 flex items-center justify-between border-b border-sky-800/40 dark:border-slate-800">
           <div className="flex items-center gap-2.5">
@@ -292,6 +300,6 @@ export const SheetConfigModal: React.FC<SheetConfigModalProps> = ({
           }
         }}
       />
-    </div>
+    </NativeDialog>
   );
 };

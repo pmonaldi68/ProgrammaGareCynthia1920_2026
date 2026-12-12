@@ -100,7 +100,7 @@ export const MatchTable: React.FC<MatchTableProps> = ({ partite }) => {
                 <tr
                   key={p.id || idx}
                   onClick={() => setSelectedPartita(p)}
-                  className="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors duration-150 cursor-pointer"
+                  className="cv-row hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors duration-150 cursor-pointer"
                   title="Clicca per aprire i dettagli completi della gara"
                 >
                   {/* 1. Data & Ora su una singola riga */}

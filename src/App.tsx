@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Partita, SheetConfig, FilterState, ViewMode, MatchVariation } from './types';
 import {
   fetchPartiteFromSource,
@@ -19,25 +19,53 @@ import { StatsSummary } from './components/StatsSummary';
 import { FilterBar } from './components/FilterBar';
 import { MatchCard } from './components/MatchCard';
 import { MatchTable } from './components/MatchTable';
-import { ImpegnoCampiModal } from './components/ImpegnoCampiModal';
-import { MatchMapView } from './components/MatchMapView';
-import { MatchCalendarView } from './components/MatchCalendarView';
-import { TuttocampoWidgets } from './components/TuttocampoWidgets';
-import { WeeklyTimeline, WeeklySummaryStrip } from './components/WeeklyTimeline';
+import { WeeklySummaryStrip } from './components/WeeklyTimeline';
 import { MatchSkeleton } from './components/MatchSkeleton';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
-import { SheetConfigModal } from './components/SheetConfigModal';
-import { AdminPanelModal } from './components/AdminPanelModal';
-import { GitHubGuideModal } from './components/GitHubGuideModal';
-import { NotificationModal } from './components/NotificationModal';
-import { PdfExportModal } from './components/PdfExportModal';
-import { SettingsModal } from './components/SettingsModal';
-import { ConvocazioniModal } from './components/ConvocazioniModal';
-import { PecManagerModal } from './components/PecManagerModal';
 import { DEFAULT_PARTITE } from './data/defaultPartite';
 import { getPublicPartite, getDonBoscoPartite, detectPartitaClub } from './utils/donBoscoUtils';
 import { runWithViewTransition } from './utils/viewTransition';
 import { AlertCircle, FileCode, BellRing, X, Palette, GanttChart, Trophy } from 'lucide-react';
+
+const MatchMapView = lazy(() =>
+  import('./components/MatchMapView').then(m => ({ default: m.MatchMapView }))
+);
+const MatchCalendarView = lazy(() =>
+  import('./components/MatchCalendarView').then(m => ({ default: m.MatchCalendarView }))
+);
+const TuttocampoWidgets = lazy(() =>
+  import('./components/TuttocampoWidgets').then(m => ({ default: m.TuttocampoWidgets }))
+);
+const WeeklyTimeline = lazy(() =>
+  import('./components/WeeklyTimeline').then(m => ({ default: m.WeeklyTimeline }))
+);
+const ImpegnoCampiModal = lazy(() =>
+  import('./components/ImpegnoCampiModal').then(m => ({ default: m.ImpegnoCampiModal }))
+);
+const SheetConfigModal = lazy(() =>
+  import('./components/SheetConfigModal').then(m => ({ default: m.SheetConfigModal }))
+);
+const AdminPanelModal = lazy(() =>
+  import('./components/AdminPanelModal').then(m => ({ default: m.AdminPanelModal }))
+);
+const GitHubGuideModal = lazy(() =>
+  import('./components/GitHubGuideModal').then(m => ({ default: m.GitHubGuideModal }))
+);
+const NotificationModal = lazy(() =>
+  import('./components/NotificationModal').then(m => ({ default: m.NotificationModal }))
+);
+const PdfExportModal = lazy(() =>
+  import('./components/PdfExportModal').then(m => ({ default: m.PdfExportModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then(m => ({ default: m.SettingsModal }))
+);
+const ConvocazioniModal = lazy(() =>
+  import('./components/ConvocazioniModal').then(m => ({ default: m.ConvocazioniModal }))
+);
+const PecManagerModal = lazy(() =>
+  import('./components/PecManagerModal').then(m => ({ default: m.PecManagerModal }))
+);
 
 const SAVED_FILTERS_KEY = 'cynthia_saved_filters_v1';
 
@@ -354,7 +382,7 @@ export default function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
         {/* Banner Variazione Rilevata in Tempo Reale */}
         {bannerVariation && (
-          <div id="banner-variation" className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/50 border border-amber-300 dark:border-amber-700/80 shadow-xs flex items-start justify-between gap-3 animate-in fade-in">
+          <div id="banner-variation" className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/50 border border-amber-300 dark:border-amber-700/80 shadow-xs flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="p-2 rounded-xl bg-amber-500 text-white flex-shrink-0 mt-0.5">
                 <BellRing className="w-5 h-5 animate-bounce" />
@@ -390,7 +418,7 @@ export default function App() {
 
         {/* Notifica di errore / avviso se presente */}
         {error && (
-          <div id="banner-error" className="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex items-start justify-between gap-3 shadow-xs animate-in fade-in">
+          <div id="banner-error" className="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex items-start justify-between gap-3 shadow-xs">
             <div className="flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
               <div>
@@ -434,7 +462,9 @@ export default function App() {
         {/* Visualizzazione Partite o Widget Classifiche Ufficiali */}
         {viewMode === 'tuttocampo' ? (
           <div className="view-transition-schedule">
-            <TuttocampoWidgets />
+            <Suspense fallback={<MatchSkeleton viewMode="cards" count={4} />}>
+              <TuttocampoWidgets />
+            </Suspense>
           </div>
         ) : isLoading ? (
           <MatchSkeleton viewMode={viewMode} count={6} />
@@ -502,18 +532,24 @@ export default function App() {
             ) : viewMode === 'table' ? (
               <MatchTable partite={filteredPartite} />
             ) : viewMode === 'timeline' ? (
-              <WeeklyTimeline
-                partite={filteredPartite}
-                onClose={() =>
-                  runWithViewTransition(() =>
-                    setViewMode(previousViewMode === 'timeline' ? 'cards' : previousViewMode)
-                  )
-                }
-              />
+              <Suspense fallback={<MatchSkeleton viewMode="cards" count={4} />}>
+                <WeeklyTimeline
+                  partite={filteredPartite}
+                  onClose={() =>
+                    runWithViewTransition(() =>
+                      setViewMode(previousViewMode === 'timeline' ? 'cards' : previousViewMode)
+                    )
+                  }
+                />
+              </Suspense>
             ) : viewMode === 'calendar' ? (
-              <MatchCalendarView partite={filteredPartite} />
+              <Suspense fallback={<MatchSkeleton viewMode="cards" count={4} />}>
+                <MatchCalendarView partite={filteredPartite} />
+              </Suspense>
             ) : (
-              <MatchMapView partite={filteredPartite} />
+              <Suspense fallback={<MatchSkeleton viewMode="cards" count={4} />}>
+                <MatchMapView partite={filteredPartite} />
+              </Suspense>
             )}
           </div>
         )}
@@ -526,6 +562,10 @@ export default function App() {
             <img
               src="./assets/cynthia_logo.png"
               alt="ASD Cynthia 1920"
+              width={24}
+              height={24}
+              loading="lazy"
+              decoding="async"
               className="h-6 w-auto object-contain opacity-90"
               referrerPolicy="no-referrer"
             />
@@ -577,94 +617,106 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modale Esportazione e Stampa Report PDF Settimanale (Area Pubblica) */}
-      <PdfExportModal
-        isOpen={isPdfModalOpen}
-        onClose={() => setIsPdfModalOpen(false)}
-        allPartite={publicPartite}
-        filteredPartite={filteredPartite}
-        filters={filters}
-        hasActiveFilters={
-          filters.campionato !== 'ALL' ||
-          (Boolean(filters.societa) && filters.societa !== 'ALL') ||
-          filters.data !== 'ALL' ||
-          (Boolean(filters.dayOfWeek) && filters.dayOfWeek !== 'ALL') ||
-          Boolean(filters.startDate) ||
-          Boolean(filters.endDate) ||
-          filters.location !== 'all' ||
-          (Boolean(filters.timeWindow) && filters.timeWindow !== 'all') ||
-          Boolean(filters.search)
-        }
-      />
+      {/* Modali Lazy-Loaded per ridurre il bundle iniziale e migliorare LCP/INP */}
+      <Suspense fallback={null}>
+        {isPdfModalOpen && (
+          <PdfExportModal
+            isOpen={isPdfModalOpen}
+            onClose={() => setIsPdfModalOpen(false)}
+            allPartite={publicPartite}
+            filteredPartite={filteredPartite}
+            filters={filters}
+            hasActiveFilters={
+              filters.campionato !== 'ALL' ||
+              (Boolean(filters.societa) && filters.societa !== 'ALL') ||
+              filters.data !== 'ALL' ||
+              (Boolean(filters.dayOfWeek) && filters.dayOfWeek !== 'ALL') ||
+              Boolean(filters.startDate) ||
+              Boolean(filters.endDate) ||
+              filters.location !== 'all' ||
+              (Boolean(filters.timeWindow) && filters.timeWindow !== 'all') ||
+              Boolean(filters.search)
+            }
+          />
+        )}
 
-      {/* Modale Impostazioni & Aspetto (Tonalità Colore Primario & Tema) */}
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-      />
+        {isSettingsModalOpen && (
+          <SettingsModal
+            isOpen={isSettingsModalOpen}
+            onClose={() => setIsSettingsModalOpen(false)}
+          />
+        )}
 
-      {/* Modale Gestione Notifiche Variazioni Web Push */}
-      <NotificationModal
-        isOpen={isNotificationModalOpen}
-        onClose={() => setIsNotificationModalOpen(false)}
-        availableCampionati={availableCampionati}
-        recentVariations={recentVariations}
-      />
+        {isNotificationModalOpen && (
+          <NotificationModal
+            isOpen={isNotificationModalOpen}
+            onClose={() => setIsNotificationModalOpen(false)}
+            availableCampionati={availableCampionati}
+            recentVariations={recentVariations}
+          />
+        )}
 
-      {/* Modale Area Amministrazione Protetta */}
-      <AdminPanelModal
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-        isLoading={isLoading}
-        onRefresh={() => refreshData()}
-        onOpenSheetConfig={() => setIsSheetModalOpen(true)}
-        onOpenGitHubGuide={() => setIsGitHubModalOpen(true)}
-        onOpenPdfExport={() => setIsPdfModalOpen(true)}
-        onOpenConvocazioni={() => setIsConvocazioniModalOpen(true)}
-        onOpenPecManager={() => setIsPecModalOpen(true)}
-        onOpenImpegnoCampi={() => setIsImpegnoCampiModalOpen(true)}
-        sheetUrl={config.sheetUrl}
-        totalPartiteCount={partite.length}
-        publicPartiteCount={publicPartite.length}
-        homeMatchesCount={publicPartite.filter(p => p.isCynthiaCasa).length}
-        donBoscoCount={donBoscoPartite.length}
-      />
+        {isAdminModalOpen && (
+          <AdminPanelModal
+            isOpen={isAdminModalOpen}
+            onClose={() => setIsAdminModalOpen(false)}
+            isLoading={isLoading}
+            onRefresh={() => refreshData()}
+            onOpenSheetConfig={() => setIsSheetModalOpen(true)}
+            onOpenGitHubGuide={() => setIsGitHubModalOpen(true)}
+            onOpenPdfExport={() => setIsPdfModalOpen(true)}
+            onOpenConvocazioni={() => setIsConvocazioniModalOpen(true)}
+            onOpenPecManager={() => setIsPecModalOpen(true)}
+            onOpenImpegnoCampi={() => setIsImpegnoCampiModalOpen(true)}
+            sheetUrl={config.sheetUrl}
+            totalPartiteCount={partite.length}
+            publicPartiteCount={publicPartite.length}
+            homeMatchesCount={publicPartite.filter(p => p.isCynthiaCasa).length}
+            donBoscoCount={donBoscoPartite.length}
+          />
+        )}
 
-      {/* Modale Impegno Campi — Gare Interne (Segreteria & Custodi, A4 Orizzontale) */}
-      <ImpegnoCampiModal
-        isOpen={isImpegnoCampiModalOpen}
-        onClose={() => setIsImpegnoCampiModalOpen(false)}
-        partite={publicPartite}
-      />
+        {isImpegnoCampiModalOpen && (
+          <ImpegnoCampiModal
+            isOpen={isImpegnoCampiModalOpen}
+            onClose={() => setIsImpegnoCampiModalOpen(false)}
+            partite={publicPartite}
+          />
+        )}
 
-      {/* Modale Gestione PEC Societaria (Posta Elettronica Certificata) */}
-      <PecManagerModal
-        isOpen={isPecModalOpen}
-        onClose={() => setIsPecModalOpen(false)}
-      />
+        {isPecModalOpen && (
+          <PecManagerModal
+            isOpen={isPecModalOpen}
+            onClose={() => setIsPecModalOpen(false)}
+          />
+        )}
 
-      {/* Modale Convocazioni Gara & Messaggio WhatsApp */}
-      <ConvocazioniModal
-        isOpen={isConvocazioniModalOpen}
-        onClose={() => setIsConvocazioniModalOpen(false)}
-        partite={partite}
-      />
+        {isConvocazioniModalOpen && (
+          <ConvocazioniModal
+            isOpen={isConvocazioniModalOpen}
+            onClose={() => setIsConvocazioniModalOpen(false)}
+            partite={partite}
+          />
+        )}
 
-      {/* Modale Configurazione Google Sheets */}
-      <SheetConfigModal
-        isOpen={isSheetModalOpen}
-        onClose={() => setIsSheetModalOpen(false)}
-        config={config}
-        currentPartite={partite}
-        onSaveConfig={handleSaveConfig}
-        onApplyPartite={handleApplyPartite}
-      />
+        {isSheetModalOpen && (
+          <SheetConfigModal
+            isOpen={isSheetModalOpen}
+            onClose={() => setIsSheetModalOpen(false)}
+            config={config}
+            currentPartite={partite}
+            onSaveConfig={handleSaveConfig}
+            onApplyPartite={handleApplyPartite}
+          />
+        )}
 
-      {/* Modale Guida GitHub & GitHub Actions */}
-      <GitHubGuideModal
-        isOpen={isGitHubModalOpen}
-        onClose={() => setIsGitHubModalOpen(false)}
-      />
+        {isGitHubModalOpen && (
+          <GitHubGuideModal
+            isOpen={isGitHubModalOpen}
+            onClose={() => setIsGitHubModalOpen(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Banner di Installazione PWA per Dispositivi Mobili */}
       <PwaInstallPrompt />

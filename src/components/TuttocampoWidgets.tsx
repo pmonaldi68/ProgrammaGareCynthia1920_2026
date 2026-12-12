@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { Trophy, ExternalLink, Maximize2, X } from 'lucide-react';
+import { NativeDialog } from './NativeDialog';
 
 type WidgetType = 'panoramica' | 'classifica' | 'risultati' | 'marcatori' | 'ultima' | 'prossima';
 
@@ -167,25 +167,11 @@ const TuttocampoFrame: React.FC<TuttocampoFrameProps> = ({
     return () => window.removeEventListener('resize', updateScale);
   }, [height]);
 
-  // Gestione apertura modale a schermo intero: blocco scroll body, tasto ESC e misura viewport
+  // Reset caricamento all'apertura del modale a schermo intero
   useEffect(() => {
-    if (!isExpanded) return;
-
-    setModalLoading(true);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsExpanded(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    if (isExpanded) {
+      setModalLoading(true);
+    }
   }, [isExpanded]);
 
   useLayoutEffect(() => {
@@ -294,16 +280,14 @@ const TuttocampoFrame: React.FC<TuttocampoFrameProps> = ({
         </div>
       </div>
 
-      {/* Modale a schermo intero sopra l'applicazione */}
-      {isExpanded &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${title} a schermo intero`}
-            className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-xs flex flex-col w-screen h-dvh overflow-hidden animate-in fade-in duration-150"
-          >
+      {/* Modale a schermo intero sopra l'applicazione tramite <dialog> nativo */}
+      <NativeDialog
+        isOpen={isExpanded}
+        onClose={() => setIsExpanded(false)}
+        ariaLabel={`${title} a schermo intero`}
+        closeOnBackdropClick={false}
+      >
+        <div className="modern-modal-enter bg-slate-950 flex flex-col w-screen h-dvh overflow-hidden">
             {/* Header modale full-screen */}
             <div className="bg-gradient-to-r from-sky-800 via-sky-900 to-slate-900 text-white px-3 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-amber-400/40 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -384,9 +368,8 @@ const TuttocampoFrame: React.FC<TuttocampoFrameProps> = ({
                 />
               </div>
             </div>
-          </div>,
-          document.body
-        )}
+        </div>
+      </NativeDialog>
     </>
   );
 };
